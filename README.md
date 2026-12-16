@@ -94,7 +94,9 @@ Angular CLI does not come with an end-to-end testing framework by default. You c
 
 ## Deploy
 
-Deployment to **Azure Static Web Apps** is handled automatically by GitHub Actions (`.github/workflows/azure-static-web-apps.yml`) on every push or pull request to the `main` branch. The workflow installs the dependencies, runs the tests and builds the Angular app with the production configuration (which uses the API URL in `src/environments/environment.prod.ts`) before publishing the contents of `dist/expense-tracker/browser`.
+Deployment to **Azure Static Web Apps** is handled automatically by GitHub Actions (`.github/workflows/azure-static-web-apps.yml`). Pull requests to `main` only run the tests. On every push to `main` the workflow installs the dependencies, runs the tests and builds the Angular app with the production configuration (which uses the API URL in `src/environments/environment.prod.ts`) before publishing the contents of `dist/expense-tracker/browser`.
+
+There are no pull request preview environments: a preview would be built with the production configuration and call the production API, whose CORS policy does not allow the preview URLs. Do not add the preview URLs to the API's `CORSOrigins`, since previews would then write to the production database. Previews can come back once a staging API and database exist.
 
 ### Required repository secrets
 
