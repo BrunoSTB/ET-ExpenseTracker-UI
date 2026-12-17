@@ -9,6 +9,7 @@ import { provideRouter, Router } from '@angular/router';
 import { UserLoginComponent } from './user-login.component';
 import { SessionService } from '../services/session.service';
 import { environment } from '../../environments/environment';
+import { getTranslocoModule } from '../../testing/transloco-testing';
 
 describe('UserLoginComponent', () => {
   let component: UserLoginComponent;
@@ -21,7 +22,7 @@ describe('UserLoginComponent', () => {
     localStorage.clear();
 
     await TestBed.configureTestingModule({
-      imports: [UserLoginComponent],
+      imports: [UserLoginComponent, getTranslocoModule()],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -101,16 +102,45 @@ describe('UserLoginComponent', () => {
       .flush({ username: 'bruno', accessToken: 'token-123' });
   });
 
-  describe('registration notice', () => {
-    function createWithNavigationState(state?: Record<string, unknown>) {
-      spyOn(router, 'getCurrentNavigation').and.returnValue(
-        { extras: { state } } as ReturnType<Router['getCurrentNavigation']>
-      );
+  function createWithNavigationState(state?: Record<string, unknown>) {
+    spyOn(router, 'getCurrentNavigation').and.returnValue(
+      { extras: { state } } as ReturnType<Router['getCurrentNavigation']>
+    );
 
-      const newFixture = TestBed.createComponent(UserLoginComponent);
+    const newFixture = TestBed.createComponent(UserLoginComponent);
+    newFixture.detectChanges();
+    return newFixture;
+  }
+
+  describe('session expired notice', () => {
+    it('should show the translated notice when the session expired', () => {
+      const newFixture = createWithNavigationState({ sessionExpired: true });
+
+      const notice = newFixture.nativeElement.querySelector('.warning-message');
+      expect(notice).not.toBeNull();
+      expect(notice.textContent).toContain('Sua sessão expirou');
+    });
+
+    it('should not show the notice on a regular visit', () => {
+      const newFixture = createWithNavigationState(undefined);
+
+      expect(newFixture.nativeElement.querySelector('.warning-message')).toBeNull();
+    });
+
+    it('should hide the notice when the form is submitted', () => {
+      const newFixture = createWithNavigationState({ sessionExpired: true });
+
+      newFixture.componentInstance.onSubmit();
       newFixture.detectChanges();
-      return newFixture;
-    }
+
+      expect(newFixture.nativeElement.querySelector('.warning-message')).toBeNull();
+      httpMock
+        .expectOne(environment.apiUri + 'User/Login')
+        .flush(null, { status: 401, statusText: 'Unauthorized' });
+    });
+  });
+
+  describe('registration notice', () => {
 
     it('should show the success message when coming from the signup', () => {
       const newFixture = createWithNavigationState({ registered: true });

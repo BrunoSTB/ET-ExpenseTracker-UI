@@ -3,14 +3,19 @@ import { firstValueFrom } from 'rxjs';
 
 import { SessionService } from './session.service';
 import { Session } from '../types/session';
+import { createJwt, createJwtExpiringIn } from '../../testing/jwt-testing';
 
 describe('SessionService', () => {
   let service: SessionService;
 
   const aSession: Session = {
     username: 'bruno',
-    accessToken: 'token-123',
+    accessToken: createJwtExpiringIn(3600),
   };
+
+  function storeSessionWithToken(accessToken: string) {
+    localStorage.setItem('session', JSON.stringify({ username: 'bruno', accessToken }));
+  }
 
   beforeEach(() => {
     localStorage.clear();
@@ -98,5 +103,32 @@ describe('SessionService', () => {
     const afterRefresh = new SessionService();
 
     expect(afterRefresh.isLoggedIn()).toBeFalse();
+  });
+
+  it('should discard an expired session when restoring', () => {
+    storeSessionWithToken(createJwtExpiringIn(-60));
+
+    const afterRefresh = new SessionService();
+
+    expect(afterRefresh.isLoggedIn()).toBeFalse();
+    expect(localStorage.getItem('session')).toBeNull();
+  });
+
+  it('should discard a session whose token cannot be read', () => {
+    storeSessionWithToken('not-a-jwt');
+
+    const afterRefresh = new SessionService();
+
+    expect(afterRefresh.isLoggedIn()).toBeFalse();
+    expect(localStorage.getItem('session')).toBeNull();
+  });
+
+  it('should discard a session whose token has no expiration', () => {
+    storeSessionWithToken(createJwt({ sub: '1' }));
+
+    const afterRefresh = new SessionService();
+
+    expect(afterRefresh.isLoggedIn()).toBeFalse();
+    expect(localStorage.getItem('session')).toBeNull();
   });
 });

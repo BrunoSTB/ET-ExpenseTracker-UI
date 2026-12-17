@@ -25,6 +25,12 @@ export class SessionService {
 
     try {
       const sessionData: Session = JSON.parse(sessionJson);
+
+      if (isExpired(sessionData.accessToken)) {
+        localStorage.removeItem(SESSION_KEY);
+        return;
+      }
+
       this.session.next(sessionData);
     } catch {
       localStorage.removeItem(SESSION_KEY);
@@ -55,4 +61,16 @@ export class SessionService {
   isLoggedIn() {
     return this.session.value !== null;
   }
+}
+
+function isExpired(accessToken: string) {
+  const payload = accessToken.split(".")[1];
+  const base64 = payload.replace(/-/g, "+").replace(/_/g, "/");
+  const { exp } = JSON.parse(atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, "=")));
+
+  if (typeof exp !== "number") {
+    throw new Error("Token without expiration");
+  }
+
+  return exp * 1000 <= Date.now();
 }
