@@ -1,4 +1,7 @@
 {
+  "auth": {
+    "sessionExpired": "Sua sessão expirou. Entre novamente para continuar."
+  },
   "bills": {
     "title": "Contas",
     "loading": "Carregando contas…",

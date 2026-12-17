@@ -1,5 +1,8 @@
 <div class="auth-card">
     <h2>Login</h2>
+    @if (sessionExpired) {
+      <p class="warning-message" role="status">{{ 'auth.sessionExpired' | transloco }}</p>
+    }
     @if (successMessage) {
       <p class="success-message">{{ successMessage }}</p>
     }

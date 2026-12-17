@@ -123,6 +123,11 @@ body {
     text-align: center;
 }
 
+.warning-message {
+    color: var(--status-due-soon);
+    text-align: center;
+}
+
 /* Bill status dot. Pair it with the status text (visible or in an aria-label). */
 .status-dot {
     display: inline-block;
